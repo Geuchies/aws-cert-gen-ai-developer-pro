@@ -1,0 +1,35 @@
+q: 
+Explain Continued Pre-training, What is it? Which AWS Tooling, the Analogy, Exam alrt
+a:
+What is it?	Feeding an existing foundation model massive amounts of raw, unlabeled text data to teach it a completely new vocabulary, industry jargon, or language.
+AWS Tooling	Amazon Bedrock / SageMaker Training Jobs
+The Analogy	Sending a smart university graduate back to medical school for two years to read textbooks so they can naturally speak like a doctor.
+Exam Alert	It changes the base weights of the model. Use this only when the model completely lacks domain-specific language structure (e.g., highly complex legal or medical terminology).
+
+
+
+q: 
+Explain Fine-Tuning, What is it? Which AWS Tooling, the Analogy, Exam alrt
+a:
+What is it?	Training an existing model on a smaller, curated dataset of labeled Prompt-Response pairs to radically alter its behavioral style, tone, or specific formatting rules.
+AWS Tooling	Amazon Bedrock Custom Models / SageMaker Pipelines
+The Analogy	Training a customer service agent to follow a specific company script, voice, and response structure.
+Exam Alert	It changes the base weights of the model. Use this to modify how the model behaves (e.g., forcing it to output JSON), not to feed it live information.
+
+
+q: 
+Explain Low-Rank Adaptation (LoRA), What is it? Which AWS Tooling, the Analogy, Exam alrt
+a:
+What is it?	A highly efficient method of fine-tuning (PEFT - Parameter-Efficient Fine-Tuning) that keeps the original model weights frozen and inserts a small, lightweight set of trainable mathematical adapter matrices on the side.
+AWS Tooling	SageMaker (using Hugging Face / DeepSpeed frameworks)
+The Analogy	Instead of rewriting an entire 500-page operational manual, you stick a few highly focused sticky notes in the margins.
+Exam Alert	Massive cost and resource saver. It allows you to train models much faster using dramatically less GPU memory, while preventing the original capabilities of the model from degrading.
+
+
+q: 
+Explain Retrieval-Augmented Generation (RAG), What is it? Which AWS Tooling, the Analogy, Exam alrt
+a:
+What is it?	An architectural pattern that looks up relevant data from an external vector database based on a user's question, then appends that context into the prompt dynamically before sending it to the model.
+AWS Tooling	Amazon Bedrock Knowledge Bases / OpenSearch Serverless
+The Analogy	Giving an exam taker an open-book library to look up facts right before writing down an answer.
+Exam Alert	Does not alter the model weights. This is your primary architecture for preventing hallucinations and supplying real-time, dynamic, or highly secure proprietary enterprise data.
