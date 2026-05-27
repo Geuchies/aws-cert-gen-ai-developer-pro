@@ -297,6 +297,71 @@ A:
                  inference over an entire corpus at ingestion time is impractical
                  for large datasets without a substantial budget.
 
+══════════════════════════════════════════════════════════════════════
+Q:  How does Bedrock Standard Chunking work?
+    Chunk Size | Overlap | Default | Sentence Boundaries
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  Chunk Size     Configurable — you set a target token count per chunk.
+
+  Overlap        A percentage of the previous chunk (e.g., 20%) is repeated
+                 at the start of the next chunk to preserve cross-boundary
+                 context.
+
+  Default        300 tokens per chunk. Bedrock will exceed this slightly if
+                 needed to honor a sentence boundary rather than cutting mid-
+                 sentence.
+
+  No Chunking    Every document is treated as a single chunk. Also supports
+                 pre-processed data where you supply your own chunks directly.
+
+══════════════════════════════════════════════════════════════════════
+Q:  How does Bedrock Hierarchical Chunking work?
+    Structure | Retrieval Flow | Trade-off
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  Structure      Documents are indexed as parent-child chunk pairs. Children
+                 are small, precise sub-chunks; parents are the larger sections
+                 they belong to.
+
+  Retrieval Flow The initial similarity search hits the child chunks for high
+                 precision. Once a relevant child is found, the system walks up
+                 the tree to return the parent chunk for richer surrounding
+                 context.
+
+  Trade-off      You deliberately sacrifice initial comprehensiveness to gain
+                 retrieval precision, then reclaim the broader context by
+                 fetching the parent afterward.
+
+══════════════════════════════════════════════════════════════════════
+Q:  How does Bedrock Semantic Chunking work?
+    Mechanism | Max Tokens | Buffer Size | Breakpoint Threshold | Cost
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  Mechanism      Calls a foundation model to intelligently break the document
+                 into semantically coherent chunks rather than splitting by
+                 size alone.
+
+  Max Tokens     The upper token limit per chunk; Bedrock still honors sentence
+                 boundaries rather than cutting mid-sentence.
+
+  Buffer Size    Number of surrounding sentences considered when evaluating
+                 each sentence. A buffer of 1 means the sentence before and
+                 after are included for context.
+
+  Breakpoint     The percentile similarity threshold that determines where a
+  Threshold      chunk boundary is placed. Higher = chunks must be more
+                 semantically distinct → fewer, larger chunks.
+
+  Cost           Expensive — calling a foundation model per document during
+                 ingestion significantly increases processing cost.
+
 
 
 
