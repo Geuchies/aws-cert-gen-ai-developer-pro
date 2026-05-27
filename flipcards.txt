@@ -201,6 +201,102 @@ A:
                  "specialized or proprietary formats", or "custom transformation
                  pipeline" — Custom Lambda Chunking is the answer.
 
+══════════════════════════════════════════════════════════════════════
+Q:  What are the three phases of a RAG pipeline?
+    Phase Names | Pre-Retrieval Steps | Retrieval | Post-Retrieval
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  Phase Names    Pre-Retrieval → Retrieval → Post-Retrieval
+
+  Pre-Retrieval  Indexing: decide granularity (chunking) and extract data.
+                 Query rewriting: rewrite the user query before retrieval to
+                 improve search precision.
+
+  Retrieval      Perform the actual vector similarity search against the index
+                 to fetch the most relevant chunks.
+
+  Post-Retrieval Re-rank or filter retrieved chunks; inject them into the
+                 prompt context before sending to the LLM.
+
+══════════════════════════════════════════════════════════════════════
+Q:  What are the key Pre-Retrieval considerations in RAG?
+    What to store | Granularity | Context Window
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  What to store  Decide carefully what information belongs in the index —
+                 only store data that is genuinely useful for retrieval.
+
+  Granularity    Choose the right chunk size (chunking). Too large wastes
+                 tokens; too small loses context.
+
+  Context Window Stay well within the LLM's context window limit. Even below
+                 the hard limit, too much injected context degrades quality.
+
+══════════════════════════════════════════════════════════════════════
+Q:  What is Embedding-Based Chunking?
+    How it works | Pros | Cons
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  How it works   Splits the document into sentences, generates a vector
+                 embedding for each, then measures cosine similarity between
+                 adjacent sentences. A significant similarity drop signals a
+                 topic shift and becomes a chunk boundary.
+
+  Pros           Highly efficient, dynamically adapts to text flow, and reuses
+                 the embedding model already present in the RAG pipeline.
+
+  Cons           Dense embeddings capture general similarity, not logical
+                 continuation — two contrasting sentences with shared vocabulary
+                 may be incorrectly grouped. Requires careful threshold tuning.
+
+══════════════════════════════════════════════════════════════════════
+Q:  What is Model-Based Chunking?
+    How it works | Pros | Cons
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  How it works   Uses smaller, specialized NLP models (Cross-Encoders, BERT
+                 NSP, or sequence-segmentation models) that evaluate pairs of
+                 sequential sentences and score how logically one follows the
+                 other, rather than comparing raw vectors in isolation.
+
+  Pros           Deeper, more nuanced understanding of syntax and discourse
+                 than embedding dot-products. Significantly cheaper and faster
+                 than large generative LLMs.
+
+  Cons           Slower and more computationally heavy than pure embedding
+                 methods. Best results often require fine-tuning on domain
+                 data.
+
+══════════════════════════════════════════════════════════════════════
+Q:  What is LLM-Based Chunking?
+    How it works | Pros | Cons
+══════════════════════════════════════════════════════════════════════
+
+A:
+
+  How it works   Prompts a large generative LLM (e.g., GPT-4, Claude, Gemini)
+                 to read the document and identify logical breakpoints based on
+                 discourse and topic shifts. A popular variant is
+                 Proposition-Based Chunking, where the LLM breaks text into
+                 standalone atomic facts and can rewrite chunks to retain full
+                 context in isolation.
+
+  Pros           Unmatched semantic reasoning and context preservation. Handles
+                 highly complex or unstructured documents where topic boundaries
+                 are subtle.
+
+  Cons           High latency and massive token costs. Running generative
+                 inference over an entire corpus at ingestion time is impractical
+                 for large datasets without a substantial budget.
+
 
 
 

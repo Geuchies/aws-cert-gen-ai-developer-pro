@@ -1,0 +1,64 @@
+What does the R in RAG stand for
+Retrieval
+
+
+pre-Retrieval
+- Indexing
+    - Granularity / chunking
+    - Data Extraction
+- Query rewriting
+    - Rewriting before Retrieval
+
+Retrieval
+
+Post-Retrieval:
+- 
+
+
+
+
+
+
+
+Pre Retrieval
+- What should you be storing
+- Granularity (splitting it is called chunking)
+- Dont feed more info into the LLM than it can handle
+- Stay within context window, even if you dont hit the limit to much info makes them worse
+
+Semantic Chunking
+- Let LLM chunk it
+- Each chunk contains semantically independent information
+- 
+
+
+
+
+
+
+1. Embedding-Based Chunking
+This is currently the most popular method for fast, dynamic semantic segmentation. Instead of relying on rigid rules, it uses vector math to find natural breakpoints in the text.
+
+How it Works: The system splits the document into base units (usually sentences). It then generates a dense vector embedding for each sentence. By calculating the cosine similarity between adjacent sentences (or sliding windows of sentences), the system looks for sudden "drops" in similarity. A significant drop indicates a shift in topic, triggering a chunk boundary.
+
+Pros: It is highly efficient, dynamically adapts to the flow of the text, and leverages the embedding models you are likely already using in your RAG pipeline.
+
+Cons: Dense embeddings capture general semantic similarity, not necessarily logical continuation. Two sentences might share similar vocabulary (high similarity) but represent contrasting ideas, causing the chunker to mistakenly group them. It also requires careful tuning of the similarity threshold.
+
+2. Model-Based Chunking
+Rather than using raw vector math or massive generative models, this approach uses smaller, specialized NLP models trained specifically to understand sentence relationships, syntax, or document layout.
+
+How it Works: This method relies on models like Cross-Encoders, Next Sentence Prediction (NSP) models (like BERT), or specialized sequence-segmentation models. Instead of just comparing vectors in an isolated space, a Cross-Encoder evaluates two sequential sentences together and outputs a score representing how logically they follow one another.
+
+Pros: Offers a much deeper, more nuanced understanding of syntax and discourse than embedding dot-products. It is significantly cheaper and faster than using large generative LLMs.
+
+Cons: It is slower and more computationally heavy than purely embedding-based methods. To get the best results, you may need to fine-tune the model on your specific domain data.
+
+3. LLM-Based Chunking
+This is the most advanced—and most expensive—approach. It leverages the reasoning capabilities of generative Large Language Models (like GPT-4, Claude, or Gemini) to analyze text and make intelligent chunking decisions.
+
+How it Works: You prompt an LLM to read a document and identify logical breakpoints based on discourse, topic shifts, or reasoning steps. A popular variation of this is Proposition-based chunking, where the LLM breaks paragraphs down into standalone, atomic facts (propositions) and groups them logically. The LLM can even rewrite the chunks so they retain full context when retrieved in isolation.
+
+Pros: Unmatched semantic reasoning and context preservation. It can handle highly complex, unstructured documents where topic boundaries are subtle.
+
+Cons: It incurs high latency and massive token costs. Because you are running generative inference over your entire corpus during ingestion, it is usually impractical for massive datasets unless you have a substantial budget.
